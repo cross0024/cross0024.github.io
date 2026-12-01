@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a8d6e6">
+<title>Castle Combo · Scorepad v5</title>
+<style>
+:root{
+  color-scheme:light;
+  --ink:#244955;--blue:#a8d6e6;--red:#bd5b50;--cream:#fffaf0;
+  --stroke:#b8d4db;--cell-h:clamp(32px,calc((100dvh - 132px)/13),57px);
+  --head-h:clamp(51px,calc((100dvh - 132px)/10),75px);
+}
+*{box-sizing:border-box}
+html{min-width:280px;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:linear-gradient(150deg,#e7f1f0,#eff1ed 74%,#f4eadc);color:var(--ink);font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.app{width:100%;max-width:920px;margin:0 auto;padding:clamp(6px,1.8vw,18px)}
+.topbar{min-height:45px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+h1{font:800 clamp(21px,4.1vw,34px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.045em;white-space:nowrap;margin:0;color:#193e4d}
+h1 span{color:#b84f48}
+.actions{display:flex;gap:7px;flex:none}
+.action{display:inline-flex;justify-content:center;align-items:center;gap:5px;height:34px;min-width:58px;padding:0 11px;border:1px solid #b3c8ca;border-radius:9px;background:#fffaf1;color:#375d68;font-size:12px;font-weight:800;box-shadow:0 2px 0 #1944540c}
+.action.share{background:var(--red);border-color:#a54b42;color:#fff}
+.action:hover{filter:brightness(1.035)}
+.action svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.paper{background:var(--cream);overflow:hidden;border:1px solid #b9d1d5;border-radius:10px;box-shadow:0 5px 24px #1e53601c}
+.score{width:100%;border-spacing:0;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.score col.icon-col{width:11%}
+.score th,.score td{height:var(--cell-h);padding:0;text-align:center;border-right:1px solid var(--stroke);border-bottom:1px solid var(--stroke);overflow:hidden}
+.score tr>*:last-child{border-right:0}.score tbody tr:last-child>*{border-bottom:0}
+.score thead th{height:var(--head-h);background:#b4dbe5;border-bottom:2px solid #8dbed0}
+.score thead th:first-child{background:#8fc6d8}
+.crest{display:grid;place-items:center;height:var(--head-h);padding:3px}
+.crest svg{display:block;width:min(78%,67px);max-height:calc(var(--head-h) - 7px);filter:drop-shadow(0 2px 1px #3655661a)}
+.player-head{height:var(--head-h);width:100%;border:0;background:transparent;display:grid;place-items:center;padding:2px 3px;color:#244957;position:relative}
+.player-head:hover,.score-hit:hover,.vacant-add:hover{background:#ffffff52}
+.player-head:active,.score-hit:active{background:#ffffff7d}
+.player-name{display:block;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font:800 clamp(9px,2.9vw,17px)/1.15 Georgia,"Times New Roman",serif;letter-spacing:-.018em}
+.vacant-head{background:#c7e6eb!important}
+.vacant-cell{background:#eff5f2!important}
+.vacant-add{height:100%;width:100%;display:grid;place-items:center;border:0;background:transparent;color:#417c8b}
+.plus{width:clamp(27px,7.4vw,39px);height:clamp(27px,7.4vw,39px);border:1.5px solid #77acbc;border-radius:50%;background:#fcfff7;display:grid;place-items:center;line-height:1;font-size:clamp(22px,6vw,30px);font-weight:400;box-shadow:0 2px 0 #42748922}
+.score tbody tr.card-row:nth-child(odd)>*{background:#e3f1f6}
+.score tbody tr.card-row:nth-child(even)>*{background:#fdfcf7}
+.score tbody tr.card-row:nth-child(odd)>th{background:#d1eaf0}
+.score tbody tr.card-row:nth-child(even)>th{background:#edf6f4}
+.score tbody tr.keys-row>*{background:#fff0e8;color:#ad5348}
+.score tbody tr.keys-row>th{background:#f6dfd7}
+.score tbody tr.gold-row>*{background:#fff5de;color:#94692e}
+.score tbody tr.gold-row>th{background:#f6e6c2}
+.score tbody tr.total-row>*{background:#a7d4e4;border-top:2px solid #77b5ca;color:#16495c}
+.score tbody tr.total-row>th{background:#78b8d1;color:white}
+.row-icon{display:grid;place-items:center;height:100%;width:100%}
+.position-grid{display:grid;grid-template-columns:repeat(3,clamp(5.5px,1.85vw,10px));grid-template-rows:repeat(3,clamp(5.5px,1.85vw,10px));gap:clamp(1px,.4vw,2px)}
+.position-grid i{display:block;background:#fff8dc;border:1px solid #a9c5be;border-radius:1px}
+.position-grid i.selected{background:#edb6a7;border:2px solid #b64f49}
+.row-icon > svg{display:block;width:clamp(21px,5vw,31px);height:clamp(22px,5.4vw,33px)}
+.coin{width:clamp(19px,5.6vw,29px);height:clamp(19px,5.6vw,29px);display:grid;place-items:center;border-radius:50%;border:2px solid #b58133;box-shadow:inset 0 0 0 1px #ffe49b;background:linear-gradient(135deg,#ffe18c,#e6ae45);font:800 clamp(11px,2.7vw,15px) Georgia,serif;color:#9a6a27}
+.sum{font:900 clamp(25px,7vw,37px)/1 Georgia,serif;color:#fff;text-shadow:0 1px #5e9bb2}
+.score-hit{height:100%;width:100%;border:0;background:transparent;padding:0 2px;color:inherit;display:flex;justify-content:center;align-items:center;gap:1px;font:800 clamp(17px,4.8vw,28px)/1.15 Georgia,"Times New Roman",serif;white-space:nowrap;letter-spacing:-.035em}
+.keys-row .score-hit{color:#b1584b}.gold-row .score-hit{color:#956b34}
+.total-row .score-hit{font-size:clamp(19px,5.2vw,31px);font-weight:900;color:#155064}
+.crown{font:800 clamp(10px,2.5vw,16px)/1 system-ui;color:#a77b26;margin-left:1px;letter-spacing:0;transform:translateY(-4px)}
+/* Editor is compact and uses its own number pad; Android's keyboard is needed only for the name. */
+dialog{padding:0;border:0;border-radius:14px;background:var(--cream);color:var(--ink);box-shadow:0 18px 65px #14354290}
+dialog::backdrop{background:#183e4d99;backdrop-filter:blur(2px)}
+#playerDialog{width:min(calc(100vw - 18px),420px);max-height:min(calc(100dvh - 12px),680px);overflow:hidden}
+#playerDialog.keyboard-open{position:fixed;top:calc(var(--vv-top,0px) + 6px);left:50%;right:auto;bottom:auto;margin:0;transform:translateX(-50%);max-height:calc(var(--vv-height,100dvh) - 12px)}
+.dialog-form{display:flex;flex-direction:column;max-height:inherit;min-height:0}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(125deg,#a8d6e6,#e5f2ee);padding:11px 13px;border-bottom:1px solid #bbd4d7;flex:none}
+.dialog-head h2{margin:0;font:800 22px/1.1 Georgia,serif}
+.close{border:1px solid #a7c8cc;border-radius:8px;width:30px;height:30px;background:#ffffffe0;color:#456b76;font-size:23px;line-height:1;padding:0;flex:none}
+.dialog-body{padding:11px 12px;overflow-y:auto;min-height:0;overscroll-behavior:contain}
+.name-field{width:100%;height:38px;padding:0 11px;background:#fffefa;border:1px solid #b9cecb;border-radius:8px;color:#244955;font-size:15px;font-weight:650}
+.name-field::placeholder{color:#869ea1}
+.entry-grid{margin-top:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.entry-tile{position:relative;min-height:56px;display:grid;place-items:center;padding:10px 3px 5px;border:1px solid #d0dcd7;border-radius:9px;background:#eaf2f1;color:var(--ink)}
+.entry-tile:hover,.entry-tile:focus-visible{background:#f4faf7;border-color:#86b4c0}
+.entry-index{position:absolute;top:3px;left:7px;font:800 9px system-ui;color:#7c9ba0}
+.entry-value{font:800 24px/1 Georgia,serif;color:#284957;-webkit-user-select:none;user-select:none}
+.entry-extras{margin-top:9px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.extra{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:45px;padding:5px 9px;background:#fff0e9;border:1px solid #e8d0c4;border-radius:9px}
+.extra.gold{background:#fff6df;border-color:#ebdab0}
+.extra-symbol{width:25px;display:grid;place-items:center}.extra-symbol svg{width:24px;height:24px}
+.extra .coin{width:24px;height:24px;font-size:11px}
+.extra .value{font:800 24px Georgia,serif;color:#314e59;min-width:25px;text-align:right}
+.dialog-foot{flex:none;display:flex;align-items:center;gap:7px;background:#fffaf0;padding:9px 12px 11px;border-top:1px solid #e6e3d8}
+.preview{font-size:12px;font-weight:800;color:#5c7d85;white-space:nowrap;margin-right:auto}
+.preview b{font:800 25px Georgia,serif;color:#164a60;margin-left:3px}
+.dialog-error{color:#ac493e;font-size:11px;line-height:1.1;max-width:105px;flex:1;text-align:right;overflow-wrap:anywhere}
+.save-btn,.delete-btn{height:37px;border-radius:8px;padding:0 12px;font-size:12px;font-weight:800;white-space:nowrap}
+.save-btn{background:var(--red);border:1px solid #a44942;color:#fff;box-shadow:0 2px #943f391e}
+.delete-btn{background:#fffbf4;border:1px solid #d4a99e;color:#a34e43}
+.delete-btn[hidden]{display:none}
+/* Custom numeric pad avoids OS keyboard and text selections for scores. */
+.pad-overlay{position:fixed;inset:0;z-index:200;display:flex;justify-content:center;align-items:flex-end;padding:10px 11px max(10px,env(safe-area-inset-bottom));background:#1136442b}
+.pad-overlay[hidden]{display:none}
+.pad{width:min(100%,285px);padding:9px;border:1px solid #8fb5bf;border-radius:13px;background:#fffaf0;box-shadow:0 12px 42px #153b4b65}
+.pad-top{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:0 3px 7px}
+.pad-label{font-size:12px;font-weight:800;color:#5b7b85;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pad-value{font:800 24px/1 Georgia,serif;color:#1c475b;text-align:right;min-width:45px;font-variant-numeric:tabular-nums}
+.pad-clear{height:27px;padding:0 8px;border:1px solid #d5d9d1;background:#f7f5ed;border-radius:6px;color:#a25348;font-size:11px;font-weight:800}
+.pad-close{height:27px;width:25px;padding:0;border:0;background:transparent;color:#67848a;font-size:23px;line-height:1}
+.pad-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pad-key{height:38px;background:#fffefa;border:1px solid #c3d6d6;border-radius:7px;color:#254b5f;font:800 19px Georgia,serif;box-shadow:0 1px #c6d5d3}
+.pad-key:active{background:#e5f4f4}.pad-key.function{background:#fbf1ed;color:#a55449;font:800 19px system-ui}
+.pad-key.confirm{background:var(--red);color:#fff;border-color:#a94c43;font:900 19px system-ui}
+/* Confirmation pop-up inside the application, both for New and Delete. */
+#confirmDialog{width:min(calc(100vw - 32px),350px);padding:18px 18px 16px;text-align:left}
+#confirmDialog h3{margin:0 0 7px;font:800 21px Georgia,serif;color:#224754}
+#confirmDialog p{margin:0;color:#628089;font-size:13px}
+.confirm-actions{margin-top:19px;display:flex;justify-content:flex-end;gap:8px}
+.confirm-actions button{height:36px;border-radius:8px;font-weight:800;padding:0 14px;border:1px solid #b4cbd1;background:#fffefa;color:#375d69}
+.confirm-actions .confirm-yes{color:white;border-color:#a44a42;background:var(--red)}
+/* Fallback only if the device/browser cannot share a PNG directly. Never opens a tab. */
+.share-overlay{position:fixed;inset:0;z-index:300;padding:clamp(10px,2vw,22px);background:#113442aa;display:flex;align-items:center;justify-content:center}
+.share-overlay[hidden]{display:none}
+.share-card{display:flex;flex-direction:column;width:min(100%,850px);height:min(95dvh,980px);min-height:0;overflow:hidden;border-radius:13px;background:#e9f0ed;box-shadow:0 15px 55px #092b3a88}
+.share-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;background:#a9d6e6;border-bottom:1px solid #90bdca}
+.share-top strong{font:800 18px Georgia,serif}
+.share-controls{display:flex;align-items:center;gap:6px}
+.share-controls a,.share-controls button{display:inline-flex;align-items:center;justify-content:center;height:33px;padding:0 10px;border:1px solid #9dbbc1;border-radius:8px;color:#2f5a68;background:#fffaf0;text-decoration:none;font:800 12px system-ui}
+.share-controls button{min-width:33px;padding:0 8px;font-size:21px}
+.share-stage{min-height:0;flex:1;padding:12px;display:flex;justify-content:center;align-items:center;overflow:auto}
+.share-stage img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;background:#fffaf0;box-shadow:0 4px 24px #284d531f}
+.share-hint{margin:0;padding:0 10px 10px;text-align:center;font-size:11px;color:#66848a}
+.toast{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:9px 13px;border-radius:9px;background:#224e5c;color:white;box-shadow:0 7px 23px #14374744;z-index:400;text-align:center;white-space:nowrap;max-width:95%;font-size:12px}
+.toast[hidden]{display:none}
+@media(max-width:450px){
+ .app{padding:6px 5px}.topbar{margin-bottom:7px;min-height:42px}h1{font-size:clamp(20px,6.15vw,26px)}
+ .actions{gap:5px}.action{min-width:55px;height:32px;font-size:11px;padding:0 8px}.action svg{width:12px;height:12px}
+ .paper{border-radius:7px}.player-head{padding:0 2px}.player-name{font-size:clamp(9px,2.9vw,12px)}
+ .dialog-head{padding:9px 12px}.dialog-body{padding:9px 11px}.entry-tile{min-height:51px}.entry-grid{margin-top:8px}
+ .dialog-foot{padding:8px 11px 10px}.save-btn,.delete-btn{padding:0 10px}
+ .share-stage{padding:7px}.share-top strong{font-size:16px}
+}
+@media(max-width:330px){.action svg{display:none}.action{padding:0 7px;min-width:49px}.dialog-error{max-width:80px}}
+@media(max-height:650px){.entry-grid{gap:6px}.entry-tile{min-height:44px}.dialog-body{padding-top:7px;padding-bottom:7px}.extra{min-height:39px}.entry-extras{margin-top:7px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media print{body{background:white}.app{max-width:none;padding:0}.actions{display:none}.paper{box-shadow:none;border-radius:0}.score-hit,.player-head{pointer-events:none}}
+</style>
+</head>
+<body>
+<main class="app">
+ <header class="topbar">
+  <h1>Castle <span>Combo</span></h1>
+  <div class="actions">
+   <button type="button" class="action" id="newBtn" aria-label="New game" title="New game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New</button>
+   <button type="button" class="action share" id="shareBtn" aria-label="Share scorepad" title="Share scorepad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v7h16v-7"/></svg>Share</button>
+  </div>
+ </header>
+ <section class="paper" aria-label="Castle Combo scorepad"><div id="scoreArea"></div></section>
+</main>
+<dialog id="playerDialog" aria-labelledby="dialogTitle"><form id="playerForm" class="dialog-form" novalidate>
+ <div class="dialog-head"><h2 id="dialogTitle">Add player</h2><button type="button" id="closeDialog" class="close" aria-label="Close">×</button></div>
+ <div class="dialog-body">
+  <input id="playerName" type="text" class="name-field" maxlength="28" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Player name" aria-label="Player name">
+  <div id="entryGrid" class="entry-grid" role="group" aria-label="Nine card scores"></div>
+  <div class="entry-extras">
+   <button id="entryKeys" type="button" class="extra" aria-label="Keys remaining"><span class="extra-symbol" id="keyEntrySymbol"></span><span class="value" id="keyVal">0</span></button>
+   <button id="entryGold" type="button" class="extra gold" aria-label="Gold remaining"><span class="extra-symbol"><span class="coin">G</span></span><span class="value" id="goldVal">0</span></button>
+  </div>
+ </div>
+ <div class="dialog-foot">
+  <div class="preview" aria-label="Total score">Σ <b id="entryTotal">0</b></div>
+  <span id="formError" class="dialog-error" role="alert"></span>
+  <button type="button" id="dialogDelete" class="delete-btn" hidden>Delete</button>
+  <button type="submit" id="dialogSave" class="save-btn">Save</button>
+ </div>
+</form></dialog>
+<dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+ <h3 id="confirmTitle">Are you sure?</h3><p id="confirmText"></p>
+ <div class="confirm-actions"><button type="button" id="confirmCancel">Cancel</button><button type="button" id="confirmYes" class="confirm-yes">Delete</button></div>
+</dialog>
+<div id="padOverlay" class="pad-overlay" hidden><div class="pad" role="dialog" aria-label="Number pad" aria-modal="true">
+ <div class="pad-top"><span id="padLabel" class="pad-label">Score</span><span id="padValue" class="pad-value">0</span><button type="button" class="pad-clear" id="padClear">Clear</button><button type="button" class="pad-close" id="padClose" aria-label="Cancel">×</button></div>
+ <div class="pad-keys" id="padKeys">
+  <button type="button" class="pad-key" data-digit="1">1</button><button type="button" class="pad-key" data-digit="2">2</button><button type="button" class="pad-key" data-digit="3">3</button>
+  <button type="button" class="pad-key" data-digit="4">4</button><button type="button" class="pad-key" data-digit="5">5</button><button type="button" class="pad-key" data-digit="6">6</button>
+  <button type="button" class="pad-key" data-digit="7">7</button><button type="button" class="pad-key" data-digit="8">8</button><button type="button" class="pad-key" data-digit="9">9</button>
+  <button type="button" class="pad-key function" data-action="back" aria-label="Backspace">⌫</button><button type="button" class="pad-key" data-digit="0">0</button><button type="button" class="pad-key confirm" data-action="ok" aria-label="Apply number">✓</button>
+ </div></div></div>
+<div id="shareOverlay" class="share-overlay" hidden>
+ <div class="share-card" role="dialog" aria-modal="true" aria-label="Castle Combo image">
+  <div class="share-top"><strong>Castle Combo</strong><div class="share-controls"><a id="savePNG" download="Castle_Combo.png">Save PNG</a><button type="button" id="closeShare" aria-label="Close preview">×</button></div></div>
+  <div class="share-stage"><img id="shareImage" alt="Castle Combo"></div>
+  <p class="share-hint">Long-press the image to share</p>
+ </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script>
+'use strict';
+(() => {
+ const $ = id=>document.getElementById(id);
+ const STORE='castle-combo-scorepad-v5-session', MAX_PLAYERS=5, MAX_VALUE=9999;
+ let players=[],editingId=null,draft=null,padContext=null,serial=0,toastTimer=0,storageWarned=false,confirmAction=null;
+ const crestSVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 83" fill="none" aria-hidden="true">
+ <path d="M13 66V20h14V9h11v11h20V6h13v14h12v46" fill="#fdf2dc" stroke="#507e8e" stroke-width="3"/><path d="M13 20V12h8v8m7 0v-8h9v8m20 0v-8h8v8m7 0v-8h9v8" stroke="#507e8e" stroke-width="3"/>
+ <path d="M5 78c8-19 23-19 31-11 8-12 26-14 35-4 12-4 19 0 21 15" fill="#a3cfd9" stroke="#507b89" stroke-width="2"/>
+ <path d="M6 51l11-12 11 12-4 12H11z" fill="#d65f52" stroke="#8e4b43" stroke-width="2"/><circle cx="18" cy="52" r="10" fill="#f5cba8" stroke="#9e6659" stroke-width="1.5"/>
+ <path d="M7 48q11-21 21 0l-4-19-7 8-7-7z" fill="#ce6357" stroke="#904b47" stroke-width="2"/><circle cx="11" cy="31" r="3" fill="#efc363"/><path d="M15 52h2m6 0h2" stroke="#503a36" stroke-width="2" stroke-linecap="round"/><path d="M17 58q4 4 7-1" stroke="#935b4a" stroke-width="1.4"/>
+ <path d="M32 73q15-20 31-1l4 10H28z" fill="#6a9eaf" stroke="#507888" stroke-width="2"/><circle cx="48" cy="44" r="14" fill="#f4cfaa" stroke="#8e685b" stroke-width="1.8"/><path d="M33 40q0-21 15-18 17 0 16 18l-7-10-5 5-6-5-5 6z" fill="#6f5d54" stroke="#4c514d" stroke-width="2"/>
+ <path d="M34 27l7-10 7 5 8-7 7 12-15-2z" fill="#e8bd5b" stroke="#ab7a37" stroke-width="2"/><circle cx="48" cy="19" r="2" fill="#bb5449"/><path d="M40 46h2m12 0h2" stroke="#4e3839" stroke-width="2" stroke-linecap="round"/><path d="M44 54q4 5 9 0" stroke="#8e5f54" stroke-width="1.6"/>
+ <path d="M66 77q10-14 21-3l6 10H60z" fill="#a87b9d" stroke="#755c86" stroke-width="2"/><circle cx="78" cy="52" r="10" fill="#f4c5a7" stroke="#9e6a5a" stroke-width="1.5"/><path d="M65 50q1-22 13-22 14 1 13 22l-7-8-7-5-8 10z" fill="#66517b" stroke="#604a66" stroke-width="2"/><path d="M70 41l6-12 8 3 8 11" fill="#805c8a" stroke="#68527c" stroke-width="2"/><path d="M75 54h2m6 0h2" stroke="#56413f" stroke-width="1.7" stroke-linecap="round"/><path d="M77 59q4 3 7-1" stroke="#9a6255" stroke-width="1.4"/>
+ </svg>`;
+ const keySVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 32" fill="#e47764" stroke="#aa4c45" stroke-width="2.1" aria-hidden="true"><circle cx="10" cy="9" r="7"/><circle cx="10" cy="9" r="2.3" fill="#fff6e9"/><path d="M14 14L28 28l-7 1-4-5-4 3-4-4 4-5Z"/></svg>`;
+ function make(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
+ function freshId(){return 'p-'+Date.now().toString(36)+'-'+(++serial).toString(36)}
+ function isValue(n){return Number.isSafeInteger(n)&&n>=0&&n<=MAX_VALUE}
+ function total(p){return p.scores.reduce((a,b)=>a+b,0)+p.keys}
+ function clone(p){return{name:p.name,scores:[...p.scores],keys:p.keys,gold:p.gold}}
+ function validateState(o){
+  if(!o||o.version!==1||!Array.isArray(o.players)||o.players.length>MAX_PLAYERS)throw Error('Invalid session');
+  const ids=new Set();
+  return o.players.map(p=>{
+   if(!p||typeof p.name!=='string'||!p.name.trim()||[...p.name.trim()].length>28||!Array.isArray(p.scores)||p.scores.length!==9)throw Error('Invalid player');
+   const scores=p.scores.map(Number),keys=Number(p.keys),gold=Number(p.gold);
+   if(!scores.every(isValue)||!isValue(keys)||!isValue(gold))throw Error('Invalid scores');
+   let id=typeof p.id==='string'&&p.id.length<80?p.id:freshId();if(ids.has(id))id=freshId();ids.add(id);
+   return{id,name:p.name.trim(),scores,keys,gold};
+  });
+ }
+ function save(){try{sessionStorage.setItem(STORE,JSON.stringify({version:1,players}))}
+  catch(e){console.warn('Session storage unavailable',e);if(!storageWarned){storageWarned=true;toast('Scores may be lost on reload')}}}
+ function load(){try{const raw=sessionStorage.getItem(STORE);if(raw)players=validateState(JSON.parse(raw))}catch(e){console.warn('Session could not be restored',e);players=[]}}
+ function toast(message){const el=$('toast');el.textContent=message;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2400)}
+ function smallGrid(index){const grid=make('span','position-grid');grid.setAttribute('aria-hidden','true');for(let k=0;k<9;k++){const i=make('i',k===index?'selected':'');grid.append(i)}return grid}
+ function rowSymbol(r){const s=make('span','row-icon');if(r<9)s.append(smallGrid(r));else if(r===9)s.innerHTML=keySVG;else if(r===10)s.append(make('span','coin','G'));else s.append(make('span','sum','Σ'));return s}
+ function winners(){
+  if(!players.length||!players.some(p=>total(p)>0||p.gold>0))return new Set();
+  let best=-1,gold=-1;for(const p of players){const n=total(p);if(n>best||(n===best&&p.gold>gold)){best=n;gold=p.gold}}
+  return new Set(players.filter(p=>total(p)===best&&p.gold===gold).map(p=>p.id));
+ }
+ function draw(){
+  const area=$('scoreArea');area.replaceChildren();$('shareBtn').disabled=players.length===0;
+  const table=make('table','score');table.setAttribute('aria-label','Castle Combo scores');
+  const cols=make('colgroup');cols.append(make('col','icon-col'));for(let i=0;i<5;i++)cols.append(make('col'));table.append(cols);
+  const tr=table.createTHead().insertRow();const corner=make('th');corner.scope='col';const crest=make('span','crest');crest.innerHTML=crestSVG;corner.append(crest);tr.append(corner);
+  for(let col=0;col<5;col++){
+   const th=make('th',col>=players.length?'vacant-head':'');th.scope='col';
+   if(col<players.length){const p=players[col];const b=make('button','player-head');b.type='button';b.dataset.edit=p.id;b.title=`Edit ${p.name}`;b.setAttribute('aria-label',`Edit ${p.name}`);const name=make('span','player-name',p.name);b.append(name);th.append(b)}
+   else if(col===players.length){const b=make('button','vacant-add');b.type='button';b.dataset.add='1';b.setAttribute('aria-label','Add player');b.title='Add player';b.append(make('span','plus','+'));th.append(b)}
+   tr.append(th);
+  }
+  const body=table.createTBody(),win=winners();
+  for(let r=0;r<12;r++){
+   const row=body.insertRow();row.className=r<9?'card-row':r===9?'keys-row':r===10?'gold-row':'total-row';
+   const th=make('th');th.scope='row';th.setAttribute('aria-label',r<9?'Card '+(r+1):r===9?'Keys':r===10?'Gold':'Total');th.append(rowSymbol(r));row.append(th);
+   for(let col=0;col<5;col++){
+    const td=row.insertCell();if(col>=players.length){td.className='vacant-cell';continue}
+    const p=players[col],val=r<9?p.scores[r]:r===9?p.keys:r===10?p.gold:total(p);
+    const btn=make('button','score-hit');btn.type='button';btn.dataset.edit=p.id;
+    btn.setAttribute('aria-label',`Edit ${p.name}, ${r<9?'card '+(r+1):r===9?'keys':r===10?'gold':'total'}: ${val}`);
+    btn.append(make('span','',String(val)));
+    if(r===11&&players.length>1&&win.has(p.id)){const crown=make('span','crown','♛');crown.setAttribute('aria-hidden','true');btn.append(crown)}
+    td.append(btn);
+   }
+  }
+  area.append(table);
+ }
+ function openEditor(id=null){
+  if(padContext)closePad();const original=players.find(p=>p.id===id);
+  if(!original&&players.length>=MAX_PLAYERS){toast('Maximum 5 players');return}
+  editingId=original?original.id:null;draft=original?clone(original):{name:'',scores:Array(9).fill(0),keys:0,gold:0};
+  $('dialogTitle').textContent=original?'Edit player':'Add player';$('dialogSave').textContent=original?'Save':'Add';$('dialogDelete').hidden=!original;
+  $('playerName').value=draft.name;$('formError').textContent='';
+  const grid=$('entryGrid');grid.replaceChildren();for(let i=0;i<9;i++){
+   const b=make('button','entry-tile');b.type='button';b.dataset.slot=String(i);b.setAttribute('aria-label',`Card ${i+1}, ${draft.scores[i]} points`);
+   b.append(make('span','entry-index',String(i+1)),make('span','entry-value',String(draft.scores[i])));grid.append(b);
+  }
+  $('keyEntrySymbol').innerHTML=keySVG;renderDraft();$('playerDialog').showModal();$('closeDialog').focus({preventScroll:true});
+ }
+ function renderDraft(){
+  if(!draft)return;$('entryGrid').querySelectorAll('[data-slot]').forEach(b=>{
+   const n=draft.scores[Number(b.dataset.slot)];b.querySelector('.entry-value').textContent=String(n);b.setAttribute('aria-label',`Card ${Number(b.dataset.slot)+1}, ${n} points`);
+  });$('keyVal').textContent=String(draft.keys);$('goldVal').textContent=String(draft.gold);$('entryTotal').textContent=String(total(draft));
+ }
+ function closeEditor(){
+  if(padContext)closePad();if($('playerDialog').open)$('playerDialog').close();draft=null;editingId=null;$('playerDialog').classList.remove('keyboard-open');
+ }
+ function submitEditor(e){
+  e.preventDefault();if(padContext)applyPad();if(!draft)return;
+  const name=$('playerName').value.trim();if(!name){$('formError').textContent='Name required';$('playerName').focus();return}
+  if([...name].length>28){$('formError').textContent='Name too long';return}
+  if(players.some(p=>p.id!==editingId&&p.name.toLocaleLowerCase()===name.toLocaleLowerCase())){$('formError').textContent='Already used';return}
+  draft.name=name;
+  if(editingId){const i=players.findIndex(p=>p.id===editingId);if(i>=0)players[i]={id:editingId,...clone(draft)}}
+  else if(players.length<MAX_PLAYERS)players.push({id:freshId(),...clone(draft)});
+  const changed=Boolean(editingId);closeEditor();draw();save();toast(changed?'Player updated':'Player added');
+ }
+ function confirmQuestion(title,message,yesLabel,callback){
+  if(padContext)closePad();document.activeElement?.blur?.();
+  $('confirmTitle').textContent=title;$('confirmText').textContent=message;$('confirmYes').textContent=yesLabel;confirmAction=callback;
+  $('confirmDialog').showModal();$('confirmCancel').focus({preventScroll:true});
+ }
+ function closeConfirmation(){if($('confirmDialog').open)$('confirmDialog').close();confirmAction=null}
+ function requestDelete(){
+  if(!editingId)return;const p=players.find(x=>x.id===editingId);if(!p)return;
+  confirmQuestion('Delete player?',`Remove ${p.name} and their scores?`,'Delete',()=>{
+   players=players.filter(x=>x.id!==p.id);closeEditor();draw();save();toast('Player deleted');
+  });
+ }
+ function fresh(){
+  if(!players.length)return;
+  confirmQuestion('New game?','All scores from this game will be cleared.','New game',()=>{players=[];draw();save();toast('New game')});
+ }
+ /* Numeric input is a compact custom pad, never a focused text field. */
+ function openPad(ref){
+  if(padContext)closePad();if(!draft)return;const value=ref==='keys'?draft.keys:ref==='gold'?draft.gold:draft.scores[Number(ref)];
+  padContext={ref,value:String(value),edited:false};$('padLabel').textContent=ref==='keys'?'Keys':ref==='gold'?'Gold':`Card ${Number(ref)+1}`;$('padValue').textContent=String(value);
+  const overlay=$('padOverlay');$('playerDialog').append(overlay);overlay.hidden=false;
+  document.activeElement?.blur?.();$('padKeys').querySelector('[data-digit="1"]').focus({preventScroll:true});
+ }
+ function editPad(action){
+  const p=padContext;if(!p)return;
+  if(action==='clear'){p.value='0';p.edited=true}
+  else if(action==='back'){p.value=p.value.length>1?p.value.slice(0,-1):'0';p.edited=true}
+  else if(/^\d$/.test(action)){
+   const next=p.edited?(p.value==='0'?action:p.value+action):action;
+   if(next.length>4||Number(next)>MAX_VALUE){toast('Max 9999');return}
+   p.value=String(Number(next));p.edited=true;
+  }
+  $('padValue').textContent=p.value;
+ }
+ function applyPad(){
+  if(!padContext)return;const {ref,value}=padContext,n=Number(value);if(!isValue(n))return;
+  if(ref==='keys')draft.keys=n;else if(ref==='gold')draft.gold=n;else draft.scores[Number(ref)]=n;
+  renderDraft();closePad();
+ }
+ function closePad(){const overlay=$('padOverlay');overlay.hidden=true;document.body.append(overlay);padContext=null}
+ function stamp(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+ function fit(c,s,max){if(c.measureText(s).width<=max)return s;while(s.length&&c.measureText(s+'…').width>max)s=s.slice(0,-1);return s+'…'}
+ function drawCharactersCanvas(c,x,y,w,h){
+  const r=Math.min(w/94,h/83);c.save();c.translate(x+w/2,y+h/2);c.scale(r,r);c.translate(-47,-41);
+  c.fillStyle='#fdf2dc';c.strokeStyle='#507e8e';c.lineWidth=2;c.fillRect(13,16,70,60);c.strokeRect(13,16,70,60);
+  [[18,49,'#e27161'],[48,38,'#dfbc6f'],[78,51,'#926c97']].forEach(([xx,yy,col])=>{
+   c.fillStyle=col;c.beginPath();c.ellipse(xx,yy+24,16,16,0,0,Math.PI*2);c.fill();
+   c.fillStyle='#f3caa9';c.beginPath();c.arc(xx,yy,11,0,Math.PI*2);c.fill();
+   c.fillStyle='#4c4242';c.beginPath();c.arc(xx-3,yy,1,0,Math.PI*2);c.arc(xx+3,yy,1,0,Math.PI*2);c.fill();
+  });c.restore();
+ }
+ function renderPNG(){
+  const n=players.length;if(!n)return null;
+  const left=82,col=120,top=75,head=71,rh=50,w=left+n*col+14,h=top+head+12*rh+7;
+  const canvas=document.createElement('canvas');canvas.width=w*2;canvas.height=h*2;
+  const c=canvas.getContext('2d');if(!c)throw Error('Canvas unavailable');c.scale(2,2);
+  c.fillStyle='#fff9ed';c.fillRect(0,0,w,h);c.fillStyle='#a8d6e6';c.fillRect(0,0,w,top);
+  c.textAlign='left';c.font='bold 32px Georgia,serif';c.fillStyle='#204354';c.fillText('Castle Combo',18,45);
+  c.textAlign='right';c.font='bold 12px system-ui';c.fillStyle='#477787';c.fillText(stamp(),w-18,43);
+  const x0=7,y0=top;for(let j=-1;j<n;j++){
+   const x=x0+left+(j<0?-left:j*col),cw=j<0?left:col;
+   c.fillStyle=j<0?'#93c9d9':'#b1dbe5';c.fillRect(x,y0,cw,head);c.strokeStyle='#9dc6d0';c.strokeRect(x+.5,y0+.5,cw,head);c.textAlign='center';
+   if(j<0)drawCharactersCanvas(c,x+4,y0+7,left-8,head-15);
+   else{c.font='bold 18px Georgia,serif';c.fillStyle='#244b5a';c.fillText(fit(c,players[j].name,cw-12),x+cw/2,y0+42)}
+  }
+  const win=winners();for(let r=0;r<12;r++){
+   const y=y0+head+r*rh,bg=r===9?'#ffefe8':r===10?'#fff4df':r===11?'#a4d3e4':r%2?'#fcfcf8':'#e3f1f6';
+   c.fillStyle=bg;c.fillRect(x0,y,left+n*col,rh);c.strokeStyle='#bbd7db';c.lineWidth=1;c.beginPath();
+   c.moveTo(x0,y+.5);c.lineTo(x0+left+n*col,y+.5);c.moveTo(x0,y+rh+.5);c.lineTo(x0+left+n*col,y+rh+.5);c.stroke();c.textAlign='center';
+   if(r<9){for(let i=0;i<9;i++){
+    const xx=x0+25+(i%3)*12,yy=y+7+Math.floor(i/3)*12;
+    c.fillStyle=i===r?'#ecb5a3':'#fff7de';c.fillRect(xx,yy,10,10);c.strokeStyle=i===r?'#b64f49':'#aec9be';c.lineWidth=i===r?2:1;c.strokeRect(xx+.5,yy+.5,9,9);
+   }}else if(r===9){
+    c.save();c.translate(x0+37,y+15);c.rotate(-.21);c.fillStyle='#e47a65';c.strokeStyle='#ad4b45';c.lineWidth=2.5;
+    c.beginPath();c.arc(-5,0,7,0,Math.PI*2);c.fill();c.stroke();c.beginPath();c.arc(-5,0,2.4,0,Math.PI*2);c.fillStyle='#fff1e5';c.fill();
+    c.beginPath();c.moveTo(-1,6);c.lineTo(15,25);c.lineTo(9,27);c.lineTo(5,21);c.lineTo(1,25);c.lineTo(-3,20);c.lineTo(1,15);c.lineTo(-6,9);c.closePath();c.fillStyle='#e47a65';c.fill();c.stroke();c.restore();
+   }else if(r===10){
+    c.fillStyle='#e7b653';c.beginPath();c.arc(x0+40,y+25,15,0,Math.PI*2);c.fill();c.strokeStyle='#ab7e36';c.lineWidth=2;c.stroke();
+    c.font='bold 15px Georgia,serif';c.fillStyle='#936626';c.fillText('G',x0+40,y+31);
+   }else{c.fillStyle='#fff';c.font='bold 36px Georgia,serif';c.fillText('Σ',x0+40,y+38)}
+   players.forEach((p,j)=>{
+    const x=x0+left+j*col;c.strokeStyle='#bbd7db';c.lineWidth=1;c.beginPath();c.moveTo(x+.5,y);c.lineTo(x+.5,y+rh);c.stroke();
+    const val=r<9?p.scores[r]:r===9?p.keys:r===10?p.gold:total(p);
+    c.fillStyle=r===11?'#174d62':r===9?'#b4594c':r===10?'#956a35':'#234653';c.font=`bold ${r===11?28:24}px Georgia,serif`;
+    c.fillText(String(val),x+col/2-(r===11&&win.has(p.id)&&n>1?6:0),y+(r===11?35:33));
+    if(r===11&&win.has(p.id)&&n>1){c.font='bold 15px Georgia,serif';c.fillStyle='#a9792d';c.fillText('♛',x+col-16,y+28)}
+   });
+  }
+  return{url:canvas.toDataURL('image/png'),filename:`Castle_Combo_${stamp()}.png`};
+ }
+ function urlToFile(url,name){
+  const raw=atob(url.split(',')[1]),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+  return new File([bytes],name,{type:'image/png'});
+ }
+ function previewPNG(png){
+  $('shareImage').src=png.url;$('savePNG').href=png.url;$('savePNG').download=png.filename;
+  $('shareOverlay').hidden=false;$('closeShare').focus({preventScroll:true});
+ }
+ function closePreview(){$('shareOverlay').hidden=true;$('shareImage').removeAttribute('src');$('savePNG').removeAttribute('href')}
+ function share(){
+  if(!players.length)return;let png;
+  try{png=renderPNG()}catch(e){console.error('PNG generation failed',e);toast('Image unavailable');return}
+  let file=null;try{file=urlToFile(png.url,png.filename)}catch(e){console.warn('PNG file unavailable',e)}
+  if(file&&typeof navigator.share==='function'){
+   try{
+    if(typeof navigator.canShare!=='function'||navigator.canShare({files:[file]})){
+     // Executed directly during the user's click: no extra tab or async conversion delay.
+     Promise.resolve(navigator.share({files:[file],title:'Castle Combo'}))
+      .catch(e=>{if(!e||e.name!=='AbortError')previewPNG(png)});
+     return;
+    }
+   }catch(e){console.warn('Native image sharing failed',e)}
+  }
+  previewPNG(png);
+ }
+ $('scoreArea').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add)openEditor();else if(b.dataset.edit)openEditor(b.dataset.edit)});
+ $('entryGrid').addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(b)openPad(b.dataset.slot)});
+ $('entryKeys').addEventListener('click',()=>openPad('keys'));
+ $('entryGold').addEventListener('click',()=>openPad('gold'));
+ $('closeDialog').addEventListener('click',closeEditor);
+ $('playerForm').addEventListener('submit',submitEditor);
+ $('dialogDelete').addEventListener('click',requestDelete);
+ $('playerDialog').addEventListener('cancel',e=>{if(padContext){e.preventDefault();closePad()}else{draft=null;editingId=null}});
+ $('playerDialog').addEventListener('click',e=>{if(e.target===$('playerDialog'))closeEditor()});
+ $('playerName').addEventListener('input',()=>{$('formError').textContent=''});
+ $('playerName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
+ $('confirmCancel').addEventListener('click',closeConfirmation);
+ $('confirmYes').addEventListener('click',()=>{const action=confirmAction;closeConfirmation();if(action)action()});
+ $('confirmDialog').addEventListener('cancel',()=>{confirmAction=null});
+ $('padKeys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.digit!==undefined)editPad(b.dataset.digit);else if(b.dataset.action==='back')editPad('back');else if(b.dataset.action==='ok')applyPad()});
+ $('padClear').addEventListener('click',()=>editPad('clear'));$('padClose').addEventListener('click',closePad);
+ $('padOverlay').addEventListener('click',e=>{if(e.target===$('padOverlay'))closePad()});
+ document.addEventListener('keydown',e=>{
+  if(!padContext)return;
+  if(e.key==='Escape'){e.preventDefault();closePad()}
+  else if(/^\d$/.test(e.key)){e.preventDefault();editPad(e.key)}
+  else if(e.key==='Backspace'){e.preventDefault();editPad('back')}
+  else if(e.key==='Enter'){e.preventDefault();applyPad()}
+ });
+ $('newBtn').addEventListener('click',fresh);$('shareBtn').addEventListener('click',share);
+ $('closeShare').addEventListener('click',closePreview);
+ $('shareOverlay').addEventListener('click',e=>{if(e.target===$('shareOverlay'))closePreview()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('shareOverlay').hidden)closePreview()});
+ function mobileViewport(){
+  const vv=window.visualViewport;if(!vv)return;
+  document.documentElement.style.setProperty('--vv-height',`${vv.height}px`);
+  document.documentElement.style.setProperty('--vv-top',`${vv.offsetTop}px`);
+  const open=$('playerDialog').open&&document.activeElement===$('playerName')&&window.innerHeight-vv.height>120;
+  $('playerDialog').classList.toggle('keyboard-open',open);
+ }
+ if(window.visualViewport){visualViewport.addEventListener('resize',mobileViewport);visualViewport.addEventListener('scroll',mobileViewport)}
+ $('playerName').addEventListener('focus',mobileViewport);
+ $('playerName').addEventListener('blur',()=>setTimeout(mobileViewport,40));
+ load();draw();
+})();
+</script>
+</body>
+</html>
